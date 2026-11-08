@@ -21,7 +21,9 @@ text=st.text_area(
 if st.button("Tokenize"):
     if text.strip():
         val=tok.encode(text)
+        st.text("Total characters in the text: ",len(text))
         st.write("TOKEN USED: ",len(val))
+
         
 
     else:
