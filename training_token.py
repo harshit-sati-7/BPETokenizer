@@ -5,18 +5,20 @@ start=time.perf_counter()
 
 tok=BPETokinizer()
 
+print("Reading...",flush=True)
 
-with open("training.txt","r",encoding="utf-8") as f:
+
+with open(r"data\splits\train_clean.txt","r",encoding="utf-8") as f:
     data=f.read()
 
 
-print("Reading...",flush=True)
+
 
 tok.train(data,500)
 
 
 
-tok.save()
+tok.save("token_train.json")
 
 print("Training completed...")
 
