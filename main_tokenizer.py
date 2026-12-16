@@ -53,14 +53,15 @@ class BPETokinizer:
     def get_merge_chunk(self,ids,pair,new_id):
         chunks=[]
         for i in ids:
-            ids=self.merge(i,pair,new_id)
-            chunks.append(ids)
+            merge_chunk=self.merge(i,pair,new_id)
+            chunks.append(merge_chunk)
         return chunks
 
     def train(self,text,vocab_size):
         res=[]
         chunks=[]
         self.merges={}
+        self.vocab={i:bytes([i]) for i in range(256)}
         if vocab_size<256:
             raise ValueError("Enter vocab_size more thab 256")
         if not text.strip():
@@ -110,7 +111,7 @@ class BPETokinizer:
         try:
             with open("token.json","r") as f:
                 data=json.load(f)
-
+                self.pattern=data.get("pattern",self.pattern)
             for val in data['merges']:
                 pair=(val[0],val[1])
                 self.merges[pair]=val[2]
