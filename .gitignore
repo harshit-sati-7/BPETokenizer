@@ -54,3 +54,8 @@ htmlcov/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+
+#validation of something 
+
+check.py
