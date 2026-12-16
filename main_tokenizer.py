@@ -64,8 +64,8 @@ class BPETokinizer:
         self.vocab={i:bytes([i]) for i in range(256)}
         if vocab_size<256:
             raise ValueError("Enter vocab_size more thab 256")
-        if not text.strip():
-            raise ValueError("Enter atleast one character to train tokenizer")
+        if not text:
+            raise ValueError("Training text cannot be empty")
         parts=re.findall(self.pattern,text)
         for part in parts:
             res.append(part.encode("utf-8"))
@@ -85,7 +85,7 @@ class BPETokinizer:
         for pair,new_id in self.merges.items():
             self.vocab[new_id]=self.vocab[pair[0]]+self.vocab[pair[1]]   
 
-    def save(self):
+    def save(self,filename=r"models\token.json"):
         data={
             "pattern": self.pattern,
             "merges": []
@@ -94,14 +94,14 @@ class BPETokinizer:
         for key,value in self.merges.items():
             data["merges"].append([key[0],key[1],value])
  
-        with open("token.json","w") as f:
+        with open(filename,"w") as f:
                 json.dump(data,f)
 
         print("Data saved succesfully")        
 
 
 
-    def load(self):
+    def load(self,filename=r"models\token.json"):
         self.merges={}
         self.vocab={
             i:bytes([i]) for i in range(256)
@@ -109,7 +109,7 @@ class BPETokinizer:
         }   
 
         try:
-            with open("token.json","r") as f:
+            with open(filename,"r") as f:
                 data=json.load(f)
                 self.pattern=data.get("pattern",self.pattern)
             for val in data['merges']:
