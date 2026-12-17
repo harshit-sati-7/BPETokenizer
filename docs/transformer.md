@@ -131,34 +131,8 @@ Learnable scale and shift parameters are then applied:
 
 The normalized shape remains `(128, 256)`. In PyTorch, `LayerNorm(256)` normalizes the final dimension.
 
-## 8. Putting the Pre-LN Transformer Block Together
 
-The current design is Pre-LayerNorm (Pre-LN): normalization happens before each sublayer.
-
-Let `X` be the block input:
-
-1. `X1 = X + MultiHeadAttention(LayerNorm1(X))`
-2. `X2 = X1 + FFN(LayerNorm2(X1))`
-
-The block output has the same shape as its input: `(128, 256)`.
-
-Multiple blocks can be stacked because each block preserves the model dimension.
-
-## 9. Current Proposed Configuration
-
-| Setting | Proposed value |
-|---|---:|
-| Context length | 128 tokens |
-| Model dimension (`d_model`) | 256 |
-| Number of attention heads | 4 |
-| Head dimension | 64 |
-| FFN hidden dimension | 1024 |
-| FFN activation | GELU |
-| Block style | Pre-LayerNorm |
-
-These are starting design values, not final or universally optimal settings. They should be validated against the available training data and laptop hardware.
-
-## 10. Key Distinctions to Remember
+## 8. Key Distinctions to Remember
 
 - `Q K^T` produces attention scores; scaling, causal masking, and Softmax turn them into attention weights.
 - The context window controls the number of token positions in a sequence; the number of heads controls how many attention mechanisms are used.
@@ -167,18 +141,7 @@ These are starting design values, not final or universally optimal settings. The
 - The FFN expands `256 -> 1024` temporarily and projects back `1024 -> 256`.
 - Residual connections add compatible representations; LayerNorm normalizes features. They serve different purposes.
 
-## 11. What I Have Not Implemented Yet
 
-The topics above have been studied conceptually. They are not yet evidence of a working Transformer implementation.
-
-Next implementation steps:
-
-1. Prepare token sequences, context windows, input-target pairs, and batches.
-2. Implement and test the model's embedding and positional-information components.
-3. Implement causal self-attention and verify tensor shapes and masking.
-4. Build multi-head attention, the FFN, residual connections, and LayerNorm.
-5. Assemble a Transformer block and test its forward pass.
-6. Add the language-model output head, loss, training loop, validation, and generation.
 
 ## Reflection
 
