@@ -123,7 +123,7 @@ class BPETokinizer:
         except Exception as e:
             raise e
 
-        return self.merges     
+        return self.merges  
 
     def encode(self,text):
         res=[]
