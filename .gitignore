@@ -53,5 +53,8 @@ htmlcov/
 
 .DS_Store
 Thumbs.db
+
 desktop.ini
 
+#files
+docs/Learning.md

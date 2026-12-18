@@ -1,0 +1,198 @@
+# Transformer Fundamentals
+
+
+
+
+# A short Note to all
+
+These are my initial learning notes, written from memory after my first introduction to Transformer architecture. They may contain incomplete explanations or technical inaccuracies. I intend to refine and expand them as I develop a deeper understanding through mathematical study and practical implementation.
+
+Date: 17 December 2026
+
+
+What are Transformers?
+
+Transfromers are the architecture that helps to process the tokens and predict the next tokens by featuring out how they will connect to each other .
+
+## 1. Context Window
+
+Context window is the maximum size of tokens that a llm or a chat modal can process and take at a time . It depends on the llm and the language in which tokens were extracted like english language will have less token size so more tokens can be fit as llm is familiar with token but as other language it may include fewer token in a specified context window.
+
+Why do we need it?
+
+Context window determines how the previous information in the modal can reconsider for current tokens.
+Like it helps to modal to remember the previous data so to generate a meaningful context.
+
+
+## 2. Self-Attention
+It helps us to determine how the previous token is helpful for the next token in the sequence.
+
+It is a architucture where the terms like querry , key, value comes in the transformer.
+
+Q stands for querry = what we want?
+K stands for key    = what we can give?
+V stands for value  = Final value
+
+
+They are representation of vectors that are used to find the weighted sum by the formula of softmax and attention
+
+
+softmax = exp(xi)/Sum(exp(xi))  from 0 to i
+
+softmax give the percentage of the value that are more closer to the input
+
+
+xi is the element of the dot product between Q and K 
+
+suppose Q=[1,0] ---1
+suppose K=[1,0] ---2
+suppose K=[0,1] ---3
+
+
+than clearly dot product Q.K of 1 and 2 will give 1 and 1 and 3 give 0 and since the resemblance of 1 and 2 are smae than it will be used in the softmax.
+
+
+softmax for 1 = exp(1)/(exp(0)+exp(1))  which give a value = 0.71
+
+softmax for 0 = exp(0)/(exp(0)+exp(1)) which give a value =0.29
+
+so the final weighed matrix = [0.71,0.29]
+
+0.71 is higher value so the prediction will be aligned towards the 1 not towards 0
+
+it is a basic example but if the value of the matrix increase like Q=[10,20] than it will give the vary large output and the exponential increase will be vary large for value 10 and 20 so to scale it we divide this result with the scaling factor which is denoted by dk which is defined as the standard deveation when the standard mean of Q.K is 0 and variace is 1.
+
+
+
+so the final formula of Attention comes to Attention(Q,K,V)=Softmax((QK(tranpose)/square root dk)) V
+
+
+
+and this gives the weighed sum .
+
+
+
+## 3. Multi-Head Attention
+
+Since we will not only look and wait for self attention to process for each token instead we follow a method of multi head attention in which we divide the task in different heads(h) to distribute the different works . Like head 1 looks and process syntatic things , Head 2 process semantic , Head 3 process the grammer, Head 4 process the positional tokens to preserve the order of token for next predication.  
+
+Each of head perform there own predication for the token and give the ans for each and combine the result.
+
+
+## 4. Feed-Forward Network(FNN)
+
+In this the output produced by the attention is now being processed to give some meaningful result .
+FFN transforms each token's representation independently using the same learned weights.
+
+In this we expand the matrix for example if we got 128 * 256 as a result from the attention than it will convert it into 128 * 1024 make the space for complex calculation that need to happen for each output and converts the result back to 128 * 256 and than other FFN comes and make the result again by expanding and contracting.
+
+Why it is getting lower to 256 instead of remaining to 1024?
+
+Because the embedding vector we have choosen is of 256 length not 1024 and we want to make a structured collection of result to make the transformer easier to implement rather than unstructured size.
+
+
+
+
+
+## 5. Residual Connections
+
+
+FFN also need when the processing from multi head attention gets increase because than the modal forgot the initial input and generate random tokens as the gradient decrease so we add the input to each process.
+
+This is called Residual Connection or skip connection
+
+
+example--
+
+let x=10
+f(X)=2
+
+so instead of continuing with the f(x)=2 we do f(x1)=x+FNN(x) and f(x1)=12
+
+and so on .
+
+
+## 6. Layer Normalization
+
+
+It is the step in the transformer that rescales the number inside each token's vector so they stay in neat and study way during the training and processiong.
+
+
+The normalization formula is 
+
+LN(x) = ((x - μ) / √(σ² + ε)) × γ + β
+
+
+where 
+x = individual feature value
+μ = mean of token's feature
+σ²  = variance of token's feature 
+ε  = small constant (prevent zerodivision error)
+γ  = Learnable scaling parameter
+β = Learnable shifting parameter 
+
+
+
+# Date=18/12/2026
+
+
+# Target Shifting
+
+It is the concept in the context window where the target token is predicted from the input token and than from the target token we predict the other target token and so on.
+ 
+here is a example-
+let a=[10,20,30]
+target =[20,30,40] 
+
+here for token 10 target is 20 and for 20 it is 30 and it eventually predict the target for 30 which is 40
+
+
+# Sliding Windows
+
+It is a concept in context window where a token window is generated with overlapping tokens by a fixed sized window length
+
+here is example-
+
+let a=[10,20,30,40]
+and let the context window fixed size is 3 
+
+than ans is [10,20,30] and than it generates for next 3 but the last token is now predicted and result will be = [20,30,40]
+
+
+here two different ids are generated and this will now generate next token id like -[30,40,50], [40,50,60],[50,60,70] and so on..
+
+# Autogressive generation
+
+It uses the predicted token as a subsequent inputs 
+
+
+# Batch size
+
+It is the number  of the sequence  processed at a give point of time
+
+# Block size
+
+It is the number of tokens in the the particular sequence
+
+# Random Sampling 
+
+It is the method of selecting the varied contexts for training
+
+# Intro to Pytorch and integration in google collab
+
+Used pytorch and connected the github's files with the google collab 
+
+Investigate the tokens and resultent vocabalary variation in the files which uses normal data and cleaned data 
+
+# Tensor
+
+They are multidimensional data that is used to solve complex problem in a short time and efficiently.
+
+# tokenizer to tensor
+
+converted the ids to tensor in google notebook and round trip verification done
+
+
+
+
+
