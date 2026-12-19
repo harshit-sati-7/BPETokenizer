@@ -14,6 +14,8 @@ What are Transformers?
 
 Transfromers are the architecture that helps to process the tokens and predict the next tokens by featuring out how they will connect to each other .
 
+!! Transformer learns pattern from the training data , uses attention and oter neural network like FNN to process context and produces the logits representing the scores for next tokens.
+
 ## 1. Context Window
 
 Context window is the maximum size of tokens that a llm or a chat modal can process and take at a time . It depends on the llm and the language in which tokens were extracted like english language will have less token size so more tokens can be fit as llm is familiar with token but as other language it may include fewer token in a specified context window.
@@ -36,6 +38,7 @@ V stands for value  = Final value
 
 They are representation of vectors that are used to find the weighted sum by the formula of softmax and attention
 
+softmax=converts the logits from the transformer into probabilities and it does not have any idea about the meaning of the token it just provide the probability of different inputs .
 
 softmax = exp(xi)/Sum(exp(xi))  from 0 to i
 
@@ -192,6 +195,46 @@ They are multidimensional data that is used to solve complex problem in a short 
 
 converted the ids to tensor in google notebook and round trip verification done
 
+
+
+#  Date- 19/12/2026
+
+# get_batch function implementation
+
+-difference between batch size and block size was polished
+-In this function i implemented following things-
+ * made two seperate vectors x and y where x was for input tokens and y was for output tokens
+ * used randint function of tensor to predict the random position from the input tensor and use it to create block_size number of tokens to be use later
+ * iterate over using for loop upto the randomly generated numbers
+ * added the token using the sequence slicing (sliding context method) to x and y
+ * made the tensor of x and y lists
+ * return the x and y 
+
+ important -
+ the tensor uses the cpu by default so i used the to(device) method of tensor to convert  the device to cuda before further calculation and from now i will be using gpu of notebook to efficiently use the complex task and execute them .
+
+# Training Vs Inferance
+ Training uses the input sequence for corresponding target sequence
+ Inference uses the input sequence without using the target sequence
+
+# Logits
+Attention procudes context aware representation. The final linear output layer (lm_head) converts the Transformer's final representation into logits.
+
+# Linear Layers
+Intro to linear layers
+ # torch.nn.Embedding(vocab_size,embedding_dim)-- #
+we do this to convert the input sequence into the embedding vector of size vocab_size
+embedding_dim determines the number of values representing each token
+embedding matrix shape=[vocab_size,embedding_dim]
+(B,T)-->(B,T,C)
+
+here B = Batch_size
+T = Sequence length
+C= Embedding dimension
+
+
+---->the main purpose of embedding is to generate a dimension where each token has idea of every token in the learned vocab_size   
+     when the particular token is encountered it returns the vocab corresponding to it for further calculation
 
 
 

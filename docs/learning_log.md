@@ -166,3 +166,96 @@ torch.tensor(ids, dtype=torch.long)
 The complete token sequences are currently kept in CPU memory. In the training pipeline, sampled batches will be transferred to GPU memory.
 
 **Current milestone:** Tokenizer encoding and PyTorch tensor preparation completed and verified.
+
+
+
+
+#  19/12/2026
+
+## 1. Implementation of `get_batch()`
+
+- Polished the difference between `batch_size` and `block_size`.
+- Created two separate lists, `x_batch` and `y_batch`, for input and target sequences.
+- Used `torch.randint()` to generate random starting positions from the training tensor.
+- Used Python `for` loops to iterate over the randomly generated positions.
+- Extracted input and target sequences using Python slicing and the sliding context window method.
+- Used `.append()` to collect individual sequences.
+- Used `torch.stack()` to combine the individual sequences into two-dimensional tensors.
+- Returned the final input and target tensors from the function.
+
+**Important concepts:**
+- `batch_size` determines the number of sequences in a batch.
+- `block_size` determines the number of tokens in each sequence.
+- The target sequence is shifted one position to the right to enable next-token prediction.
+- Each call to `get_batch()` generates a new randomly sampled batch.
+
+## 2. Training vs. Inference
+
+**Training:**
+- Uses an input sequence (`x`) and its corresponding expected target sequence (`y`).
+- The model's predictions are compared against the targets to calculate loss.
+- The loss is used to improve the model parameters.
+
+**Inference:**
+- Uses an input prompt without providing the expected target sequence.
+- The model predicts the next token.
+- The predicted token can be appended to the existing context for autoregressive generation.
+
+## 3. CPU and GPU Computation
+
+- Understood the difference between CPU and GPU computation.
+- Introduced `torch.cuda.is_available()` to check CUDA availability.
+- Used `torch.device()` to select the computation device.
+- Learned the `.to(device)` method to transfer tensors between CPU and GPU.
+- Understood that `.to()` returns a tensor on the requested device and does not automatically modify the original tensor.
+- Model parameters and input tensors must be on compatible devices for computation.
+
+## 4. Linear Layers
+
+- Introduced `torch.nn.Linear(in_features, out_features)`.
+- Understood the role of input and output features.
+- Learned that the output dimension changes while the batch dimension remains unchanged.
+- Mathematically, a linear layer performs a transformation using weights and bias.
+
+## 5. Token Embeddings
+
+- Understood embeddings as learnable numerical representations of token IDs.
+- Introduced `torch.nn.Embedding(vocab_size, embedding_dim)`.
+- The embedding layer maintains a learnable matrix with shape:
+
+  `(vocab_size, embedding_dim)`
+
+- Each token ID is used to retrieve its corresponding embedding vector.
+- The embedding dimension determines the number of numerical values representing each token.
+
+**Dimension transformation:**
+
+`(B, T) → (B, T, C)`
+
+Where:
+- B = Batch size
+- T = Sequence length
+- C = Embedding dimension
+
+The embedding layer provides initial token representations. Contextual relationships are learned through subsequent Transformer layers.
+
+## 6. Logits and Vocabulary-Sized Output
+
+- Attention and other Transformer layers help produce contextual representations.
+- The final linear output layer (`lm_head`) converts these representations into logits.
+- The output layer produces one score for every possible vocabulary token at each sequence position.
+
+Logits shape:
+
+`(B, T, vocab_size)`
+
+- Softmax converts logits into probabilities.
+- `argmax` or sampling selects the next token.
+
+## Next Session
+
+1. Cross-entropy loss and its mathematical intuition.
+2. Comparing predicted logits with target token IDs.
+3. Understanding backpropagation.
+4. Introduction to optimizers and parameter updates.
+5. Connecting all these concepts to the complete training process.
