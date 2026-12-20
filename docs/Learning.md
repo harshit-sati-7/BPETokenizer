@@ -239,3 +239,45 @@ C= Embedding dimension
 
 
 
+# Date-20/12/2026
+
+Today following topics are covered
+--> Undestanding of Logits
+--> Softmax using numpy
+--> Calculation of entropy loss using softmax and numpy
+--> calculation of entropy loss using PyTorch 
+--> used the torch.nn.CrossEntropyLoss() to find the loss
+
+
+ # softmax calculation
+ It is the way of calculating the probability of each input and prediction of the correct token by calculating the loss factor
+ Formula===> 
+ softmax=expo(each_logit)/(sum of expo(each_logits)) from 0 to n
+ 
+
+ Important-
+ since e raise to power 10 and higher are very large so we normalize the logits by subtraction the maximum logit in the sequence from each so we got the small value for calulation of logits and its value lies between 0 and 1 .
+
+  Once we caluclate the softmax for each logit we calculate the loss factor  by given formula - P(loss)=-log(target_probability)
+
+  target_probability is the probability of the target index int the softmax .
+  once it is calculated the magnitude decides what to do next , if the value is large than loss is large and we do not want it so we need small value of loss . If we check the corresponding loss for each target index than we get the tensor of each loss and we calculate the mean  of loss and it is our average loss.
+
+  # Loss by Torch calculation
+
+  PyTorch provides the direct method to calculate loss by formula torch.nn.CrossEntropyLoss()
+
+ criteria=nn.CrossEntropyLoss()
+
+ loss=criteria(logits_t,target_t)
+
+
+ here 
+      logits_t= tensor of logit in datatype=float32 # because logit is decimal number
+      target_t= tensor of target in datatype=long  
+
+      logits_t=torch.tensor(logits,dtype=torch.float32)
+      target_t=torch.tensor(target_ids,dtype=torch.long)
+
+
+      
