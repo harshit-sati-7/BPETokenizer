@@ -280,4 +280,76 @@ Today following topics are covered
       target_t=torch.tensor(target_ids,dtype=torch.long)
 
 
+# Date-21/12/2026
+
+# Calculation of logits from the get_batch function of real data
+
+ Got to know about how we get the logits from the data
+ 1--> Created the model class that inherits the nn.Module class from the tensor.nn .
+ 2--> initialised the embidding and positional tensors 
+
+
+      token_emb=nn.Embedding(num_embeddings=500,embedding_dim=256)
+      pos_embeding=nn.Embedding(num_embeddings=128,embedding_dim=256)
+
+
+ wherr 500 was the vocabolary size of my tokenizer and  embiding size i used 256 
+
+ num_embidding used here was 128 and dim  same as that of embid dim to faciitate the matrix multiplication
+
+3--> initialize the linear layer by using nn.Linear and passed the infeature =256 and out_feature =500 
+
+4--> the final output is calculated by adding the emnidding and positional and than passing it to the linear layer.
+
+4--> the logits are generated in the shape of (4,8,500)
+
+  where 4--> 4 batches
+        8--> 8 sequece in one batch
+        500--> 500 vocab in each sequence
+
+        the result that is logits is a tensor of dimension (4,8,500)
+
+
+ # Calculation of losss
+
+  To calculate the loss we have to covert the shape of logits to (32,500)    and the target y which was calculated alongside the x in the get_batch() is in dimension (32).
+  
+  crossEntropy was calculate using the nn.CrossEntropy() method and than loss is caluclated
+
+  cross=nn.crossEntropy() 
+  
+  loss=cross(logits,target)
+
+  initially the loss was very random and large it was 6.285892486572266 which need to further backpropogation
+
+
+# Backpropogation
+ 
+
+ It is a algrothim  to calculate the gradient of the loss and pass them to the optimizer
+
+ It is done to caluclate the variation of the loss and which input value contribute maximum in the loss
+
+   syntax is loss.backward()
+
+ It does not change anything in the weight and only calculates the gradient   
+
+# Optimizer
+
+ After we got the gradient of each weight we use it against the learning value (lr) and calculate the change in weight and updates the weight after removing the learning value multiply by its gradient
+
+
+      Wnew= Wold - (grad)(lr)
+
+
+      lr = 0.01 
+
+  here lr can neither be large or nor be too small so to claculte the exact value of lr we can't do it directly as the weight varies in the iput and one  large value in one weight and one small value in other weight can ruin the result 
+
+
+  so to overcome it we use the Adam optimizer which check the previous weight and caluculte the next weight keep in the mind the result of previous
+
+
+  but again when some weight is large we can't ignore them so we use adamW which give the weight decay and  and we subtract it from the weight to optimize and normalize the weight
+
       
