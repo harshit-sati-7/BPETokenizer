@@ -353,3 +353,59 @@ Today following topics are covered
   but again when some weight is large we can't ignore them so we use adamW which give the weight decay and  and we subtract it from the weight to optimize and normalize the weight
 
       
+
+# Date-22/12/2026
+
+ # What is role of optimizer? and how to implement it in a number of batches
+ It takes the gradient and calculate the the weight after subtracting weight from the learned value times gradient
+
+ # Training Vs Validation
+
+  Training data was stored in the tens1 and validation data is on tens2
+
+  when we implemented the optimizer we calculated the logits for training and validation data
+
+  then calculated the loss for both the training and validation data.
+
+  this was done to check whether our modal is learning the pattern and reducing the loss or not
+
+  when we found the loss was 6.58 something in validation and traiing data without optimizer we got to know that modal is not learning meaningfull pattern and the loss is very high
+
+  After that i caluclate the loss for both data using the estimate_loss for number of iteration initially 100 iteration and used the optimizer update 
+
+  The loss reduced drastically from 6.58 to 3.22 nearly half in both training and validation data which is a very good demonstration of usefullness of backpropogation algorithm in machine learning.
+
+  # Iteration vs epoch
+
+  Iteration-- It means that the optimizer step will be used once per complete dataset
+  Epoch   ---  It means that looking into the complete dataset at once and optimizing each batch 
+
+  # Underfitting & Overfitting
+
+  Underfitting---> It means that when the modal has not learned the patterns in the data
+
+  due to which the training loss and validation loss in very high.
+
+
+  Overfitting ---> It means that when the modal has learned the patterns in the training data and reduces the loss in the training data but has not yet implemented the pattern in the unknown validation data which cause the loss to increase in the validation data .
+
+  This happen when it has not learned the meaningfull pattern from training.
+
+  That's the practice of more training is done
+
+
+  # Technique to reduce overfitting 
+
+  * Dropout
+  * Weight Decay
+  * More training date
+
+
+
+  # Implementation of early stopping
+
+  To prevent the modal to iterate continiously even if the loss in the validation data in increasing we use the checkpoints and stop the iteration over a particular value of predifined patience like after 5 continious iteration if loss is still increasing we stop the iteration 
+
+  
+
+
