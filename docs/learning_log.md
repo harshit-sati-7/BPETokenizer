@@ -879,5 +879,149 @@ I successfully executed one optimizer update using my embedding-only model. Furt
 
 
 
+# Date: 22/12/2026
+# Transformer Training and Evaluation
 
-**Today's main achievement:** Implemented an embedding-only language model, generated logits from real tokenizer data, calculated Cross-Entropy Loss, performed backpropagation and executed an initial AdamW parameter update.
+## 1. What is the role of an Optimizer?
+
+An optimizer updates the model's weights and biases using the gradients calculated during backpropagation.
+
+The basic Gradient Descent formula is:
+
+\[
+w_{new}=w_{old}-LearningRate\times Gradient
+\]
+
+- Gradient tells us how the loss changes when a parameter changes.
+- Learning rate controls how much the parameter is updated.
+- The optimizer uses gradients to update the model parameters.
+
+In our project, we used **AdamW** as our optimizer.
+
+Important:
+- `loss.backward()` calculates gradients.
+- `optimizer.step()` updates model parameters.
+- One successful `optimizer.step()` means one optimizer update.
+
+## 2. Training vs Validation
+
+We divided our dataset into two parts:
+
+- `tens1`: Training data.
+- `tens2`: Validation data.
+
+**Training:**
+
+1. Get a batch from the training data.
+2. Pass it through the Transformer to obtain logits.
+3. Calculate the loss using CrossEntropyLoss.
+4. Calculate gradients using backpropagation.
+5. Update model parameters using AdamW.
+
+**Validation:**
+
+1. Get a batch from the validation data.
+2. Pass it through the Transformer.
+3. Calculate validation loss.
+4. Do not calculate gradients or update model parameters.
+
+We use validation to check whether the model is learning patterns that also work on unseen data.
+
+### Our initial and final results
+
+| Measurement | Initial loss | After 100 iterations |
+|---|---:|---:|
+| Training loss | 6.574 | 3.813 |
+| Validation loss | 6.555 | 3.919 |
+
+The reduction in both losses shows that our model learned useful patterns from the training data.
+
+## 3. Iteration vs Epoch
+
+**Iteration:**
+
+One iteration means processing one training batch, calculating its loss and performing one optimizer update.
+
+In our project:
+
+- Batch size = 4
+- Block size = 8
+- Token positions per batch = 4 × 8 = 32
+- One iteration = one optimizer update.
+
+**Epoch:**
+
+One epoch means going through the entire training dataset once.
+
+For example, if a dataset contains 1,000 samples and the batch size is 100, then one epoch requires approximately 10 iterations.
+
+Important: We use random batch sampling through `get_batch()`. Therefore, our current training loop does not guarantee that every training token is visited exactly once in an epoch.
+
+## 4. Underfitting and Overfitting
+
+### Underfitting
+
+Underfitting happens when the model has not learned the important patterns in the training data.
+
+As a result:
+- Training loss is high.
+- Validation loss is generally high.
+- Model predictions are poor.
+
+### Overfitting
+
+Overfitting happens when the model learns patterns that are too specific to the training data and cannot generalize well to unseen data.
+
+As a result:
+- Training loss becomes low.
+- Validation loss stops improving and may start increasing.
+- The model performs well on training data but poorly on unseen data.
+
+This means the model has not learned patterns that generalize effectively.
+
+## 5. Techniques to Reduce Overfitting
+
+1. **Dropout:** Randomly disables some neuron activations during training to reduce dependence on particular activations.
+2. **Weight Decay:** Discourages excessively large model weights.
+3. **More Training Data:** Helps the model learn from more diverse examples.
+4. **Early Stopping:** Stops training when validation performance stops improving.
+5. **Reducing Model Complexity:** A smaller model may reduce the risk of memorizing training data.
+
+## 6. Implementation of Early Stopping
+
+Early stopping prevents the model from continuing training when its validation performance is no longer improving.
+
+We maintain three variables:
+
+- `best_val_loss`: Stores the lowest validation loss observed so far.
+- `patience_counter`: Counts consecutive evaluations without improvement.
+- `patience`: Maximum number of consecutive unsuccessful evaluations allowed.
+
+In our implementation:
+
+1. We calculate training and validation loss after every 20 iterations.
+2. If validation loss decreases, we update `best_val_loss`.
+3. We save the model parameters using `torch.save()`.
+4. If validation loss does not improve, we increase `patience_counter`.
+5. When the counter reaches 5, we stop training.
+
+Therefore, our model stops training after five consecutive evaluations without improvement.
+
+## 7. Model Checkpointing
+
+A checkpoint stores the model's parameters so that we can restore a previously saved version.
+
+We used:
+
+- `model.state_dict()`: Retrieves the model's parameters and registered buffers.
+- `torch.save()`: Saves the checkpoint to a file.
+- `torch.load()`: Loads the saved checkpoint.
+- `model.load_state_dict()`: Restores the saved parameters into our existing model.
+
+We save a checkpoint whenever validation loss reaches a new minimum.
+
+After training stops, we load the best checkpoint instead of automatically using the parameters from the final iteration.
+
+This ensures that we retain the best-performing model observed during training.
+
+---
