@@ -409,3 +409,67 @@ Today following topics are covered
   
 
 
+# 23/12/2026
+
+ ***Modal.eval()**
+ It helps to switch model to the evaluation mode .
+ Why ?
+ because we don't want to generate next token by providing the model resources each time so it is like exam of our model and we turn off the training model mode to know how much it has learned yet and also we use torch.no_grad() to prevent the model to calculate the gradient each time to save memory and execute fasterr
+
+
+ That' s reason we use the checkpoint method like when it not give a good result we stop it 
+
+
+ # Why last logits extraction
+
+ When we generate the next token we use the last logit becaue it helps the autogressive generation the help to move in a prescribed direction as per the last token
+
+
+ Ex- When we type something in google it autocomplete the word withe the last word not the first although the first word play role but the deciding factor for next outcome is last
+
+
+ # Temperature
+
+ **Temperature**-- It's value is greater than 0 . It is the parameter that influence the final next token 
+
+  If its value is large the answer will be more wide and creative as it has freedom to choose the token that has less probobility 
+  If its value is small the anwer will be defined and concentrated , used when the answer need more correction
+
+
+  why ?
+
+
+  It is applied on logits , like normalize the probability by dividing the logits with temperature reduces the difference between the logits  and probobality will be similar and closer after softmax .
+
+
+
+  # torch.multinomial()
+
+  It is a function in PyTorch which choose the random logits from a sequence despite any probobality
+
+  It is opposite to greedy selection which only select the high probability token
+
+
+  # Autogressive Generation
+
+  It generate the next token based on previous tokens and append the tokens into the previous token until the end reached .
+
+  I tested this by making the function name generate()  which implement all the feature i have learned today 
+
+  and inside it i generated the tokens based of temperature and logits produced by the real data and looped through it for 5 times 
+
+
+  final output [10,20,23,42,32,260,32,73,32]
+
+
+  the input ids are randomly choosen here 
+
+
+
+  # Self Attention implementation
+
+
+  Generated the querry , key, value and for a input x find the shape of Q , V, K which was [2,8,64]  because the model dimension was 2 head dim was 8 .
+
+
+  
