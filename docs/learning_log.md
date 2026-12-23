@@ -1025,3 +1025,96 @@ After training stops, we load the best checkpoint instead of automatically using
 This ensures that we retain the best-performing model observed during training.
 
 ---
+
+
+# Date- 23/12/2026
+
+## 1. Autoregressive Text Generation
+
+Implemented a basic `generate()` function for our language model.
+
+### Concepts learned and implemented
+
+- `model.eval()` to switch the model into evaluation mode.
+- `torch.no_grad()` to disable gradient tracking during inference.
+- Extracting last-position logits using sequence indexing.
+- Temperature scaling to control the randomness of predictions.
+- Applying Softmax to convert logits into probabilities.
+- Using `torch.multinomial()` for probability-based token sampling.
+- Using `torch.cat()` to append newly generated tokens to the existing input sequence.
+
+### Autoregressive generation
+
+Understood how a language model generates one token at a time. Each newly generated token is appended to the existing sequence and becomes part of the context for the next prediction.
+
+Tested generation using an input sequence of four token IDs and generated five additional tokens.
+
+Final sequence:
+
+`[10, 20, 23, 42, 32, 260, 32, 73, 32]`
+
+Verified the expected final tensor shape: `[1, 9]`.
+
+Also studied the differences between:
+- Greedy decoding and probability-based sampling.
+- Logits and probabilities.
+- Low and high temperature.
+- Training mode and evaluation mode.
+
+## 2. Started Implementing Single-Head Self-Attention
+
+Reviewed the Transformer architecture theory already documented in `docs/transformer.md` and moved towards its PyTorch implementation.
+
+### Understood model dimensions
+
+Our planned model configuration:
+
+| Parameter | Value |
+|---|---:|
+| Vocabulary size | 500 |
+| Context length | 128 |
+| Model dimension (`d_model`) | 256 |
+| Number of attention heads | 4 |
+| Dimension per head | 64 |
+
+Understood why the model dimension is divided among four attention heads:
+
+`256 / 4 = 64`
+
+Also understood the meaning of batch size, sequence length and feature dimension in a three-dimensional tensor.
+
+### Query, Key and Value projections
+
+Implemented the initial `SingleHeadSelfAttention` class using `nn.Module`.
+
+Created three independent learnable linear projection layers:
+
+- Query projection: 256 → 64
+- Key projection: 256 → 64
+- Value projection: 256 → 64
+
+Used `bias=False` for all three projections.
+
+Implemented the `forward()` method to receive an input tensor and independently calculate Q, K and V.
+
+### Tensor dimensions
+
+Used a synthetic input tensor with the intended shape:
+
+`X: [2, 8, 256]`
+
+Expected projection outputs:
+
+- Query: `[2, 8, 64]`
+- Key: `[2, 8, 64]`
+- Value: `[2, 8, 64]`
+
+Understood that batch size and sequence length remain unchanged, while the feature dimension changes from 256 to 64.
+
+## 3. Connection With NumPy
+
+Reinforced the importance of tensor shape reasoning and connected our separate NumPy learning with Transformer implementation.
+
+Previously studied mathematical concepts such as matrix multiplication, transpose, broadcasting and array dimensions will be used in the upcoming attention calculations.
+
+
