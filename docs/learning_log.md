@@ -1118,3 +1118,233 @@ Reinforced the importance of tensor shape reasoning and connected our separate N
 Previously studied mathematical concepts such as matrix multiplication, transpose, broadcasting and array dimensions will be used in the upcoming attention calculations.
 
 
+# 24/12/2026
+
+## 1. Single-Head Self-Attention
+
+Implemented Single-Head Self-Attention using PyTorch and understood how Query, Key and Value projections work.
+
+### Concepts learned
+
+- **Query (Q):** Represents what information a token is looking for.
+- **Key (K):** Represents the information against which a Query is compared.
+- **Value (V):** Contains the information that gets collected based on attention weights.
+
+Created three independent learnable linear projections using `nn.Linear()` with `bias=False`.
+
+### Attention calculation pipeline
+
+1. Generate Query, Key and Value projections.
+2. Calculate attention scores through Query-Key matrix multiplication.
+3. Scale the attention scores to prevent excessively large values.
+4. Apply causal masking to prevent tokens from attending to future tokens.
+5. Apply Softmax to convert scores into attention probabilities.
+6. Multiply attention probabilities with Value vectors to obtain contextual representations.
+
+### Causal masking
+
+Learned to create a lower triangular Boolean mask using:
+
+- `torch.ones()`
+- `torch.tril()`
+- `dtype=torch.bool`
+
+Used `masked_fill()` to replace future-token attention scores with negative infinity.
+
+Understood why masking must happen before Softmax: future positions should receive zero probability, while the remaining valid probabilities must sum to approximately one.
+
+### Important PyTorch APIs
+
+| API | Purpose |
+|---|---|
+| `nn.Linear()` | Learnable linear projection |
+| `transpose()` | Swap two tensor dimensions |
+| `torch.tril()` | Create a lower triangular matrix |
+| `masked_fill()` | Replace selected tensor positions |
+| `torch.softmax()` | Convert scores into probabilities |
+| `torch.sum()` | Verify probability sums |
+
+---
+
+## 2. Multi-Head Self-Attention (MHSA)
+
+Implemented Multi-Head Self-Attention with four parallel attention heads.
+
+### Model configuration
+
+| Parameter | Value |
+|---|---:|
+| Embedding dimension | 256 |
+| Number of heads | 4 |
+| Head dimension | 64 |
+| Batch size | 32 |
+| Sequence length | 64 |
+
+Understood that each head uses independent learned Query, Key and Value projections.
+
+Instead of executing four separate attention calculations manually, we organized the projected tensors into a four-dimensional structure and performed parallel operations using PyTorch tensor broadcasting and matrix multiplication.
+
+### Step 1: Q, K and V projections
+
+Each projection receives the complete 256-dimensional input embedding and produces 256 output features.
+
+These 256 features are subsequently reorganized into four groups of 64 features.
+
+### Step 2: Reshaping and transposing
+
+Learned the purpose of `reshape()` and `transpose()`.
+
+Reshaped the projected tensors to separate the four attention heads and then transposed the sequence and head dimensions.
+
+This allowed each attention head to perform its calculations independently.
+
+### Step 3: Parallel attention calculation
+
+Performed scaled dot-product attention across all four heads simultaneously.
+
+Applied causal masking using one shared Boolean mask of shape `[64, 64]`.
+
+Understood broadcasting: PyTorch automatically applies this mask across all four heads and all 32 batch samples.
+
+Applied Softmax along the last dimension so that each Query token distributes its attention across the available Key positions.
+
+### Step 4: Multiplication with V
+
+Multiplied the attention probabilities by the corresponding Value tensors.
+
+Each head produced a contextual representation of 64 features for every token.
+
+### Step 5: Concatenation
+
+Reorganized the attention output using `transpose()` and `reshape()`.
+
+Combined the four head outputs into one 256-dimensional representation per token.
+
+Important distinction: because all four heads were already stored in a single tensor, `torch.cat()` was not required. Reshaping the final two dimensions performed the concatenation.
+
+### Step 6: Output projection
+
+Added a final learnable linear projection using `nn.Linear(d_model, d_model)`.
+
+Understood that this projection learns how to combine information contributed by the different attention heads.
+
+---
+
+## 3. Tensor Dimension Recap
+
+### Single-Head Self-Attention
+
+| Operation | Input shape | Output shape |
+|---|---|---|
+| Input | — | `[32,64,256]` |
+| Q, K, V projections | `[32,64,256]` | `[32,64,64]` |
+| Q × K transpose | `[32,64,64]` | `[32,64,64]` |
+| Scaling | `[32,64,64]` | `[32,64,64]` |
+| Causal masking | `[32,64,64]` | `[32,64,64]` |
+| Softmax | `[32,64,64]` | `[32,64,64]` |
+| Attention × V | `[32,64,64]` | `[32,64,64]` |
+
+### Multi-Head Self-Attention
+
+| Operation | Input shape | Output shape |
+|---|---|---|
+| Input | — | `[32,64,256]` |
+| Q, K, V projections | `[32,64,256]` | `[32,64,256]` |
+| Reshape | `[32,64,256]` | `[32,64,4,64]` |
+| Transpose | `[32,64,4,64]` | `[32,4,64,64]` |
+| Q × K transpose | `[32,4,64,64]` | `[32,4,64,64]` |
+| Scaling | `[32,4,64,64]` | `[32,4,64,64]` |
+| Causal masking | `[32,4,64,64]` | `[32,4,64,64]` |
+| Softmax | `[32,4,64,64]` | `[32,4,64,64]` |
+| Attention × V | `[32,4,64,64]` | `[32,4,64,64]` |
+| Transpose | `[32,4,64,64]` | `[32,64,4,64]` |
+| Concatenation / reshape | `[32,64,4,64]` | `[32,64,256]` |
+| Output projection | `[32,64,256]` | `[32,64,256]` |
+
+---
+
+
+
+## 5. Mathematical Formula Reference
+
+### A. Single-Head Self-Attention
+
+**Query, Key and Value projections:**
+
+Q = XWQ
+
+K = XWK
+
+V = XWV
+
+**Attention scores:**
+
+Scores = QKᵀ
+
+**Scaled attention scores:**
+
+Scaled Scores = QKᵀ / √dk
+
+**Causal masking:**
+
+Future positions are assigned negative infinity.
+
+**Attention probabilities:**
+
+Attention Weights = Softmax(Scaled Scores + Mask)
+
+**Final attention output:**
+
+Output = Attention Weights × V
+
+### B. Multi-Head Self-Attention
+
+**Number of heads:**
+
+Number of Heads = dmodel / head_dim
+
+**Dimension per head:**
+
+head_dim = dmodel / Number of Heads
+
+**Q, K and V projections:**
+
+Q = XWQ
+
+K = XWK
+
+V = XWV
+
+**Splitting into multiple heads:**
+
+[B, S, dmodel] → [B, S, H, dk]
+
+**Rearranging head dimensions:**
+
+[B, S, H, dk] → [B, H, S, dk]
+
+**Parallel scaled attention:**
+
+Attention = Softmax(QKᵀ / √dk + Mask) × V
+
+**Concatenating head outputs:**
+
+MultiHead = Concat(Head₁, Head₂, ..., HeadH)
+
+**Output projection:**
+
+MHSA Output = MultiHead × WO
+
+### C. Current Model Configuration
+
+B = 32
+
+S = 64
+
+dmodel = 256
+
+H = 4
+
+dk = 64
+
+Combined dimension = 4 × 64 = 256
