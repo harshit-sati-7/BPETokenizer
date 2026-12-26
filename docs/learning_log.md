@@ -1348,3 +1348,110 @@ H = 4
 dk = 64
 
 Combined dimension = 4 × 64 = 256
+
+
+
+
+# 25/12/2026
+
+ Changed the name of project from BPETokenizer to llm-from-scratch 
+ created the ssh key to preserve the copyright of llm
+ implemented the github token in the collab and updated the backup
+
+ and most interesting --> Enjoyed Birthday and Christmas
+
+
+
+ #26/12/2026
+
+
+
+## 1. FeedForward Network (FFN)
+Implemented the FeedForward Network using PyTorch.
+
+Architecture:
+- Linear layer: `C → 4C`
+- GELU activation
+- Linear layer: `4C → C`
+
+### Concepts learned
+- Why Transformers expand the embedding dimension before projecting it back.
+- Why two consecutive Linear layers without an activation function are mathematically equivalent to one affine transformation.
+- How GELU introduces non-linearity.
+- Exact and approximate GELU mathematical formulations.
+- How `nn.Linear` automatically operates on the last dimension of a tensor.
+
+GELU formula:
+
+\[
+GELU(x)=x\Phi(x)
+\]
+
+Tensor transformation:
+
+`(32, 64, 256) → (32, 64, 1024) → (32, 64, 256)`
+
+## 3. Transformer Block
+Implemented a Pre-LayerNorm Transformer Block by combining:
+- Multi-Head Attention
+- FeedForward Network
+- Two LayerNorm layers
+- Two residual connections
+
+
+Important equations:
+
+\[
+X_1=X+MHA(LN_1(X))
+\]
+
+\[
+Y=X_1+FFN(LN_2(X_1))
+\]
+
+## 4. Transformer Stack
+Implemented a Transformer Stack using `nn.ModuleList`.
+
+### Concepts learned
+- Difference between Python lists, `nn.ModuleList` and `nn.Sequential`.
+- Why PyTorch requires module registration for parameter tracking.
+- How `append()` adds modules to an `nn.ModuleList`.
+- How multiple independent Transformer Blocks execute sequentially.
+- How the output of one Transformer Block becomes the input of the next.
+
+Implemented a six-layer Transformer Stack.
+
+Configuration:
+- Number of layers: 6
+- Head dimension: 64
+- Model dimension: 256
+- Number of attention heads: 4
+
+Tensor dimensions remain `(B, T, 256)` throughout the stack.
+
+## 5. GPT Model Integration
+Integrated the Transformer Stack into the existing GPT model architecture.
+
+The current architecture consists of:
+
+1. Token Embeddings
+2. Positional Embeddings
+3. Transformer Stack containing six Transformer Blocks
+4. Linear Language Model Output Head
+
+### Important implementation details
+- Reused the existing embedding layers instead of creating duplicates.
+- Made vocabulary size, block size and embedding dimension configurable through constructor arguments.
+- Corrected the Transformer Stack initialization to use the attention head dimension rather than the sequence length.
+- Connected the Transformer Stack between the combined embeddings and the Linear output head.
+
+Expected output shape for an input of `(4, 8)`:
+
+`(4, 8, 500)`
+
+The output represents vocabulary logits for every sequence position.
+
+---
+
+
+
